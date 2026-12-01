@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#173f35" />
+  <meta name="referrer" content="no-referrer" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self'" />
+  <title>FixMyWard — WardWatch</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div id="fileWarning" class="banner banner-error hidden" role="alert"><strong>Open this app through a local web server.</strong> Browsers block ES modules on file:// pages. In VS Code use <em>Live Server</em>, or run <code>python -m http.server 8000</code> in this folder and open <code>http://localhost:8000</code>.</div>
+  <noscript><div class="banner banner-error">FixMyWard needs JavaScript enabled.</div></noscript>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#" aria-label="FixMyWard home">
+        <span class="brand-mark">FW</span>
+        <span><strong>FixMyWard</strong><small>WARDWATCH</small></span>
+      </a>
+      <div class="demo-pill"><span></span> DEMO ENVIRONMENT</div>
+      <p class="nav-label">WORKSPACE</p>
+      <nav class="main-nav" aria-label="Main navigation">
+        <button class="nav-item active" data-view="overview" aria-current="page"><span>◫</span> Overview</button>
+        <button class="nav-item" data-view="board"><span>▤</span> Complaint board</button>
+        <button class="nav-item" data-view="report"><span>＋</span> Report an issue</button>
+        <button class="nav-item" data-view="leaderboard"><span>♧</span> Ward leaderboard</button>
+        <button class="nav-item" data-view="engineer"><span>⚒</span> Engineer desk</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="help-card"><div class="help-icon">i</div><strong>Prototype notice</strong><p>Sample data only. This app is not connected to a municipal authority.</p></div>
+        <div class="profile"><div class="avatar" id="profileAvatar">R</div><span><strong id="profileName">Resident demo</strong><small id="profileRole">Community member</small></span><button class="text-btn hidden" id="sidebarLogout" type="button">Sign out</button></div>
+      </div>
+    </aside>
+
+    <main class="main-content" id="main">
+      <header class="topbar">
+        <button class="menu-toggle" id="menuToggle" aria-label="Toggle navigation" aria-expanded="false">☰</button>
+        <div class="breadcrumb">Workspace <span>/</span> <strong id="pageName">Overview</strong></div>
+        <div class="top-actions"><span class="live-dot"></span><span class="demo-text">Demo data</span><button class="icon-button" id="resetDemo" title="Reset demo data" aria-label="Reset demo data">↻</button></div>
+      </header>
+      <div id="storageBanner" class="banner banner-warn hidden" role="status"></div>
+
+      <section class="view active" id="overviewView">
+        <div class="page-heading">
+          <div><p class="eyebrow" id="todayLabel">BENGALURU DEMO</p><h1><span id="greetingText">Welcome</span>, Resident <span class="spark">✦</span></h1><p class="muted">Here’s what’s happening across your neighbourhoods.</p></div>
+          <button class="primary-btn" data-go="report">＋ Report an issue</button>
+        </div>
+        <div class="stat-grid">
+          <article class="stat-card"><div class="stat-top"><span>Open complaints</span><span class="stat-icon green">▤</span></div><strong id="openCount">—</strong><small class="muted">Awaiting resolution</small></article>
+          <article class="stat-card"><div class="stat-top"><span>Resolved (30 days)</span><span class="stat-icon blue">✓</span></div><strong id="resolvedCount">—</strong><small class="positive">Community progress</small></article>
+          <article class="stat-card"><div class="stat-top"><span>On-time SLA rate</span><span class="stat-icon amber">◷</span></div><strong id="slaRate">—</strong><small class="muted">Of resolved complaints</small></article>
+          <article class="stat-card"><div class="stat-top"><span>Needs attention</span><span class="stat-icon red">!</span></div><strong id="attentionCount">—</strong><small class="negative">Overdue or nearing deadline</small></article>
+        </div>
+        <div class="content-grid">
+          <section class="panel recent-panel"><div class="panel-heading"><div><h2>Recent complaints</h2><p class="muted">Latest reports from the community</p></div><button class="text-btn" data-go="board">View all →</button></div><div id="recentList" class="recent-list"></div></section>
+          <section class="panel pulse-panel"><div class="panel-heading"><div><h2>Community pulse</h2><p class="muted">Open complaints by category</p></div><span class="pulse-tag">● LIVE DEMO</span></div><div class="pulse-number"><strong id="supportTotal">—</strong><span>community supports</span></div><div class="pulse-bars" id="pulseBars"></div><button class="secondary-btn full" data-go="board">Explore community reports</button></section>
+        </div>
+        <section class="panel hotspot-panel"><div class="panel-heading"><div><h2>Hotspot alerts</h2><p class="muted">Clusters of repeated open reports that may need a systemic fix</p></div></div><div id="hotspotList" class="hotspot-list"></div></section>
+        <section class="panel leaderboard-preview"><div class="panel-heading"><div><h2>Ward performance</h2><p class="muted">Demo ranking based on on-time resolution and open volume</p></div><button class="text-btn" data-go="leaderboard">Full leaderboard →</button></div><div id="miniLeaderboard" class="mini-leaderboard"></div></section>
+      </section>
+
+      <section class="view" id="boardView">
+        <div class="page-heading"><div><p class="eyebrow">COMMUNITY TRANSPARENCY</p><h1>Complaint board</h1><p class="muted">Browse local reports, track progress and support shared concerns.</p></div><button class="primary-btn" data-go="report">＋ New complaint</button></div>
+        <div class="filter-row"><label>Search<input id="searchFilter" type="search" maxlength="60" placeholder="Ticket, landmark or keyword…"></label><label>Status<select id="statusFilter"><option value="">All statuses</option><option>Reported</option><option>In Progress</option><option>Resolved</option></select></label><label>Category<select id="categoryFilter"><option value="">All categories</option><option>Pothole</option><option>Streetlight</option><option>Garbage</option><option>Drainage</option></select></label><label>Ward<select id="wardFilter"><option value="">All wards</option></select></label></div>
+        <div class="board-summary"><span id="boardResultCount" role="status">0 complaints</span><span>Votes are saved in this browser</span></div><div id="ticketGrid" class="ticket-grid"></div><div id="boardPager" class="pager-wrap"></div>
+      </section>
+
+      <section class="view" id="reportView">
+        <div class="page-heading"><div><p class="eyebrow">MAKE YOUR VOICE COUNT</p><h1>Report an issue</h1><p class="muted">Share a local problem so the community can track it together.</p></div></div>
+        <div class="form-layout"><form id="reportForm" class="panel report-form" autocomplete="off" novalidate>
+          <div class="form-section-title"><span>01</span><div><h2>Issue details</h2><p class="muted">Tell us what needs attention.</p></div></div>
+          <div class="form-grid"><label>Issue category <select id="newCategory" name="category" required><option value="">Choose category</option><option>Pothole</option><option>Streetlight</option><option>Garbage</option><option>Drainage</option></select></label><label>Ward <select id="newWard" name="ward" required><option value="">Choose ward</option></select></label><label class="span-two">Landmark / location <input id="newLocation" name="location" required minlength="5" maxlength="100" placeholder="e.g. 5th Main Road, near the park"></label><label class="span-two">Description <textarea id="newDescription" name="description" required minlength="15" rows="4" maxlength="500" placeholder="Describe the issue and any useful details…"></textarea><small class="char-count" id="descCount">0 / 500</small></label>
+          <div class="hp-field" aria-hidden="true"><label>Leave this field empty<input id="website" name="website" tabindex="-1" autocomplete="off"></label></div></div>
+          <div class="form-section-title upload-title"><span>02</span><div><h2>Photo evidence <small>Optional</small></h2><p class="muted">Add a clear photo of the issue.</p></div></div>
+          <label class="upload-box" for="beforePhoto"><span class="upload-symbol">↑</span><strong>Choose a photo to upload</strong><small>JPG, PNG or WEBP · max 5 MB · Stored locally in this demo</small><input id="beforePhoto" type="file" accept="image/jpeg,image/png,image/webp"></label><img id="beforePreview" class="image-preview hidden" alt="Selected issue preview">
+          <div id="similarReports" class="similar-box hidden" aria-live="polite"></div>
+          <ul id="formErrors" class="form-errors" role="alert"></ul>
+          <div class="form-footer"><span class="muted" id="slaHint">Pick a category to see its SLA target</span><button class="primary-btn" id="submitBtn" type="submit">Submit complaint →</button></div>
+          <p id="formMessage" class="form-message" role="status"></p>
+        </form><aside class="panel sla-info"><div class="sla-icon">◷</div><h3>Clear service timelines</h3><p class="muted">Each category has a demo target so residents can understand expected response times.</p><div class="sla-row"><span>Pothole</span><strong>48 hours</strong></div><div class="sla-row"><span>Streetlight</span><strong>72 hours</strong></div><div class="sla-row"><span>Garbage</span><strong>24 hours</strong></div><div class="sla-row"><span>Drainage</span><strong>36 hours</strong></div><small class="muted">Illustrative targets only; not official municipal SLAs.</small></aside></div>
+      </section>
+
+      <section class="view" id="leaderboardView">
+        <div class="page-heading"><div><p class="eyebrow">WARD ACCOUNTABILITY</p><h1>Ward leaderboard</h1><p class="muted">A transparent sample comparison of service performance.</p></div><span class="demo-tag">ILLUSTRATIVE DATA</span></div>
+        <div class="leaderboard-layout"><section class="panel"><div class="panel-heading"><div><h2>Performance rankings</h2><p class="muted">Higher score indicates stronger demo performance.</p></div></div><div id="fullLeaderboard"></div></section><aside class="panel scoring-panel"><h2>How the score works</h2><p class="muted">Demo heuristic, not an official municipal rating.</p><div class="score-equation"><strong>70%</strong><span>On-time resolution rate</span></div><div class="score-equation"><strong>30%</strong><span>Lower open-ticket volume</span></div><p class="small-note">Open-ticket component is normalized against the ward with the highest open count. Real comparisons require verified ticket data, consistent reporting periods and audited closure timestamps.</p></aside></div>
+        <section class="panel map-panel"><div class="panel-heading"><div><h2>Issue activity map</h2><p class="muted">Illustrative ward layout · Not live geospatial data</p></div><span class="demo-tag">NOT TO SCALE</span></div><div class="illustrative-map"><div class="map-road road-a"></div><div class="map-road road-b"></div><div class="map-road road-c"></div><div class="map-ward w1"><strong>12</strong><small>Indiranagar</small><i>● ●</i></div><div class="map-ward w2"><strong>08</strong><small>Koramangala</small><i>● ● ●</i></div><div class="map-ward w3"><strong>21</strong><small>Whitefield</small><i>●</i></div><div class="map-ward w4"><strong>04</strong><small>Jayanagar</small><i>● ●</i></div><div class="map-ward w5"><strong>16</strong><small>Malleshwaram</small><i>● ●</i></div><span class="map-caption">Dots represent sample issue clusters</span></div></section>
+      </section>
+
+      <section class="view" id="engineerView">
+        <div class="page-heading"><div><p class="eyebrow">MUNICIPAL OPERATIONS · AUTHORISED STAFF</p><h1>Engineer desk</h1><p class="muted">Review reports and record progress with resolution evidence.</p></div><span class="demo-tag">ENGINEER DEMO WORKSPACE</span></div>
+
+        <section id="engineerLogin" class="panel login-card">
+          <h2>Staff sign-in</h2>
+          <p class="muted">The Engineer Desk is restricted to authorised roles (SRS 5.2 / 5.3). Residents can use every other page without signing in.</p>
+          <form id="loginForm" autocomplete="off" novalidate>
+            <label>Username<input id="loginUser" name="username" maxlength="32" autocomplete="username" required></label>
+            <label>Password<input id="loginPass" name="password" type="password" maxlength="128" autocomplete="current-password" required></label>
+            <button class="primary-btn" id="loginBtn" type="submit">Sign in →</button>
+            <p id="loginMessage" class="form-message form-error" role="alert"></p>
+          </form>
+          <p class="small-note">Demo accounts are listed in the README. Credentials are verified with salted PBKDF2 hashes, failed attempts trigger a lockout and sessions expire after 15 minutes of inactivity. Real enforcement needs a server.</p>
+        </section>
+
+        <div id="engineerWorkspace" class="hidden">
+          <div class="engineer-notice"><span id="sessionInfo">ⓘ Signed in.</span> <button class="text-btn" id="logoutBtn" type="button">Sign out</button> <button class="text-btn hidden" id="exportBtn" type="button">⬇ Export CSV</button></div>
+          <div class="engineer-layout"><section class="panel"><div class="panel-heading"><div><h2>Tickets requiring review</h2><p class="muted">Sorted by priority. Choose a report to update its status.</p></div><select id="engineerStatusFilter" aria-label="Filter by status"><option value="">All statuses</option><option>Reported</option><option>In Progress</option><option>Resolved</option></select></div><div id="engineerList"></div><div id="engineerPager" class="pager-wrap"></div></section><aside class="panel engineer-detail" id="engineerDetail"><div class="empty-state"><span>⚒</span><h3>Select a ticket</h3><p class="muted">Ticket details and update controls will appear here.</p></div></aside></div>
+          <section id="auditPanel" class="panel audit-panel hidden"><div class="panel-heading"><div><h2>Audit log</h2><p class="muted">Every sign-in, status change and export (supervisors only)</p></div></div><div id="auditList"></div><div id="auditPager" class="pager-wrap"></div></section>
+        </div>
+        <div class="escalation-note"><strong>⚑ Demo escalation policy</strong><p>Overdue open tickets are flagged for the Zonal Deputy Commissioner (Level 1) and, after 48 more hours, the Joint Commissioner (Level 2). This prototype checks deadlines in the browser; it does not send alerts or run a server-side escalation job.</p></div>
+      </section>
+
+      <footer class="footer"><span>© 2026 FixMyWard — WardWatch · v2.0</span><span id="storageInfo">Built for civic transparency · Prototype only</span></footer>
+    </main>
+  </div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="js/file-check.js"></script>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
